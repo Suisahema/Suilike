@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<title>LIFE RPG — Prototype 0.5.2</title>
+<style>
+:root{--bg:#080c14;--panel:#111827;--panel2:#172235;--line:#25334a;--text:#edf3ff;--muted:#91a0b8;--blue:#69a9ff;--cyan:#62e1e8;--gold:#f2c66d;--green:#73d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1d3556 0,#0a1220 40%,var(--bg) 75%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.app{max-width:760px;margin:auto;padding:18px 16px 100px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.logo{font-weight:900;letter-spacing:2px;font-size:13px;color:#b9d7ff}.version{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:5px 8px;border-radius:20px}
+.hero{border:1px solid #2b4566;border-radius:22px;padding:18px;background:linear-gradient(135deg,#182b45,#101827 62%,#111827);overflow:hidden;position:relative;box-shadow:0 16px 45px #0006}
+.hero:after{content:"";position:absolute;width:210px;height:210px;border-radius:50%;right:-65px;top:-65px;background:radial-gradient(circle,#4e9bdb44,transparent 68%);pointer-events:none}
+.herohead{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}.eyebrow{font-size:10px;letter-spacing:2px;color:#9eb8d9}.level{font-size:12px;color:var(--gold);font-weight:700}.name{font-size:26px;font-weight:850;margin:7px 0 2px}.subtitle{font-size:12px;color:var(--muted)}
+.scene{height:185px;margin:12px -4px 10px;position:relative;perspective:600px;overflow:hidden;border-radius:16px;background:linear-gradient(#1b3550 0%,#101a2a 64%,#0a111d 100%)}
+.stars{position:absolute;inset:0;background-image:radial-gradient(#d5eaff 1px,transparent 1.5px),radial-gradient(#8eb9e9 1px,transparent 1.5px);background-size:61px 53px,97px 79px;background-position:5px 7px,30px 20px;opacity:.5}
+.moon{position:absolute;right:17%;top:20px;width:42px;height:42px;border-radius:50%;background:#c9e6ff;box-shadow:0 0 30px #82bfff99}
+.ground{position:absolute;left:-15%;right:-15%;bottom:-74px;height:145px;background:repeating-linear-gradient(90deg,transparent 0 45px,#42618255 46px 47px),linear-gradient(#1b3853,#0b1422);transform:rotateX(58deg);border-top:1px solid #52799e}
+.avatar{position:absolute;left:50%;bottom:27px;width:66px;height:118px;transform:translateX(-50%) rotateY(-12deg);filter:drop-shadow(0 10px 12px #0009)}
+.avatar .head{position:absolute;left:22px;top:0;width:25px;height:29px;border-radius:45% 45% 42% 42%;background:linear-gradient(120deg,#d9e8f4,#758ca7);box-shadow:inset -6px -2px #53677d}
+.avatar .body{position:absolute;left:12px;top:28px;width:47px;height:57px;border-radius:12px 12px 8px 8px;background:linear-gradient(100deg,#263f5d,#101b2c 60%,#456b8e);clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
+.avatar .leg{position:absolute;top:78px;width:19px;height:40px;background:linear-gradient(90deg,#17263b,#526b86);border-radius:4px 4px 7px 7px}
+.avatar .leg.l{left:15px;transform:rotate(3deg)}.avatar .leg.r{right:7px;transform:rotate(-4deg)}
+.avatar .cape{position:absolute;left:4px;top:31px;width:59px;height:74px;background:linear-gradient(120deg,#4b83ad88,#101c2c);clip-path:polygon(25% 0,75% 0,100% 100%,45% 77%,0 100%)}
+.sceneLabel{position:absolute;left:12px;bottom:10px;font-size:10px;letter-spacing:1px;color:#9db6d2}
+.xphead{display:flex;justify-content:space-between;font-size:11px;color:#b9c9df;margin:8px 0}.bar{height:8px;background:#080e18;border:1px solid #293d56;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#438de5,#65dbe5);border-radius:20px;transition:width .25s}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.stat{background:#101a29;border:1px solid var(--line);border-radius:14px;padding:10px 8px}.stat b{display:block;font-size:18px}.stat span{font-size:9px;color:var(--muted);letter-spacing:.6px}
+.section{margin-top:22px}.secthead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.secthead h2{font-size:16px;margin:0}.hint{font-size:11px;color:var(--muted)}
+.quest{display:flex;gap:11px;align-items:center;padding:12px;background:linear-gradient(110deg,#121d2e,#101725);border:1px solid var(--line);border-radius:15px;margin-bottom:8px}.qicon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#1c3049;font-size:19px;flex-shrink:0}.qbody{flex:1;min-width:0}.qtitle{font-weight:700;font-size:13px}.qmeta{font-size:10px;color:var(--muted);margin-top:4px}.reward{font-size:10px;color:var(--gold);margin-top:5px}.done{border-color:#3a755d;opacity:.72}.done .qtitle{text-decoration:line-through;color:#9cb7a9}
+button{border:0;color:#07111d;background:linear-gradient(135deg,#8bc4ff,#5ee0e5);font-weight:800;border-radius:10px;padding:9px 11px;font-size:11px;white-space:nowrap}button:disabled{background:#294239;color:#8ab9a0}
+.tabs{position:fixed;bottom:0;left:0;right:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#0b111deb;backdrop-filter:blur(16px);border-top:1px solid #27344a;display:flex;justify-content:center;gap:4px;z-index:5}.tabs button{background:transparent;color:#9aaac0;flex:1;max-width:125px;padding:9px 3px;font-size:10px}.tabs button.active{background:#1b3552;color:#d9ecff}
+.panel{display:none}.panel.active{display:block}.card{padding:15px;background:#111b2b;border:1px solid var(--line);border-radius:16px;margin-bottom:10px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted);font-size:12px}.big{font-size:25px;font-weight:850}.skill{margin:13px 0}.skilltop{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}.shopitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.shopitem:last-child{border:0}
+input{width:100%;background:#0a1220;border:1px solid #2a3d56;color:var(--text);padding:12px;border-radius:11px;margin:7px 0 10px;font-size:14px}
+.smallbtn{padding:8px 10px}.toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#d9f4ff;color:#081522;padding:10px 15px;border-radius:30px;font-weight:800;font-size:12px;z-index:9;display:none;box-shadow:0 5px 25px #0008}
+@media(min-width:600px){.app{padding-top:28px}.scene{height:230px}.avatar{transform:translateX(-50%) scale(1.15) rotateY(-12deg);transform-origin:bottom}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<main class="app">
+ <div class="top"><div class="logo">◈ LIFE RPG</div><div class="version">PROTOTYPE 0.4.0</div></div>
+ <div class="panel active" id="home">
+  <section class="hero">
+   <div class="herohead"><div><div class="eyebrow">PLAYER PROFILE</div><div class="name" id="heroName">Путник</div><div class="subtitle">Начинающий искатель · Ранг I</div><div class="muted" style="margin-top:5px">Глава 01 · Долина Начала</div></div><div class="level" id="levelLabel">LVL 1</div></div>
+   <div class="scene" id="scene3d"><div id="threeMount" style="position:absolute;inset:0"></div><div class="sceneLabel">THE ADVENTURER · ANIMATION UPDATE</div><div style="position:absolute;right:10px;bottom:9px;font-size:9px;color:#b8d2ee;background:#07111dbb;padding:5px 8px;border-radius:20px">ДВИЖЕНИЕ: ДЖОЙСТИК · КАМЕРА: СВАЙП</div></div>
+   <div class="xphead"><span>ОПЫТ ПЕРСОНАЖА</span><span id="xpText">0 / 100 XP</span></div><div class="bar"><div class="fill" id="xpFill"></div></div>
+  </section>
+  <div class="stats">
+   <div class="stat"><b id="coins">0</b><span>◈ МОНЕТЫ</span></div><div class="stat"><b id="streak">0</b><span>ДНЕЙ В ИГРЕ</span></div><div class="stat"><b id="completed">0</b><span>КВЕСТОВ</span></div><div class="stat"><b id="totalXp">0</b><span>ВСЕГО XP</span></div>
+  </div>
+  <section class="section"><div class="secthead"><h2>Активные квесты</h2><span class="hint">Выполняй в реальности</span></div><div id="questList"></div></section>
+  <section class="section"><div class="secthead"><h2>Быстрый старт</h2><span class="hint">Твой путь начинается здесь</span></div><div class="card"><div class="muted">Первое задание</div><div style="font-weight:750;margin:6px 0 10px">Выбери небольшое полезное дело и заверши его.</div><button onclick="completeStarter()">Завершить первое задание · +25 XP</button></div></section>
+ </div>
+ <div class="panel" id="character">
+  <div class="secthead"><h2>Персонаж</h2><span class="hint">Твои характеристики</span></div><div class="card"><b>Странник Долины</b><div class="muted" style="margin-top:6px">Обновлённая модель приключенца: дорожная одежда, плащ, рюкзак и меч в ножнах. Анимация шага работает при движении.</div></div>
+  <div class="card"><div class="row"><div><div class="muted">ТЕКУЩИЙ УРОВЕНЬ</div><div class="big" id="charLevel">1</div></div><div style="text-align:right"><div class="muted">ОБЩИЙ ОПЫТ</div><div class="big" id="charXp">0</div></div></div></div>
+  <div class="card" id="skills"></div>
+ </div>
+ <div class="panel" id="quests">
+  <div class="secthead"><h2>Журнал квестов</h2><span class="hint">Ежедневные задания</span></div>
+  <div id="allQuests"></div>
+  <div class="card"><b>Добавить свой квест</b><div class="muted" style="margin-top:5px">Придумай реальное небольшое дело.</div><input id="newQuest" placeholder="Например: разобрать рабочий стол"><button onclick="addQuest()">Создать квест · +20 XP</button></div>
+ </div>
+ <div class="panel" id="inventory">
+  <div class="secthead"><h2>Инвентарь и магазин</h2><span class="hint">Награды за прогресс</span></div>
+  <div class="card"><div class="row"><div><div class="muted">БАЛАНС</div><div class="big" id="shopCoins">0 ◈</div></div><div class="muted">Монеты начисляются за квесты</div></div></div>
+  <div class="card"><b>Магазин наград</b><div class="muted">Покупай игровые титулы и отмечай личные награды.</div><div id="shop"></div></div>
+  <div class="card"><b>Мои предметы</b><div id="owned" class="muted" style="margin-top:8px">Пока пусто. Твои первые награды впереди.</div></div>
+ </div>
+ <div class="panel" id="settings">
+  <div class="secthead"><h2>Настройки героя</h2></div>
+  <div class="card"><label class="muted" for="playerName">ИМЯ ПЕРСОНАЖА</label><input id="playerName" maxlength="22" placeholder="Введи имя"><button onclick="saveName()">Сохранить имя</button></div>
+  <div class="card"><b>Сохранение</b><p class="muted">Прогресс хранится локально в браузере этого iPhone. Не очищай данные сайта, если хочешь сохранить игру.</p><button class="smallbtn" onclick="exportSave()">Экспортировать сохранение</button> <button class="smallbtn" onclick="resetGame()" style="background:#51313b;color:#ffe0e7">Сбросить игру</button></div>
+  <div class="card"><b>О проекте</b><p class="muted">LIFE RPG · iPhone-first · Prototype 0.3.0<br>Добавлена долина фэнтезийного мира, камера от третьего лица, сенсорное управление и точки исследования.</p></div>
+ </div>
+</main>
+<nav class="tabs">
+ <button class="active" data-tab="home">⌂<br>Главная</button><button data-tab="character">♙<br>Герой</button><button data-tab="quests">☷<br>Квесты</button><button data-tab="inventory">◇<br>Инвентарь</button><button data-tab="settings">⚙<br>Профиль</button>
+</nav>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const mount=document.getElementById('threeMount');
+if(mount){
+ try{
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x9ab8ce);
+  scene.fog=new THREE.Fog(0x9ab8ce,18,75);
+  const camera=new THREE.PerspectiveCamera(58,1,.1,180);
+  const renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.05;
+  mount.appendChild(renderer.domElement);
+  Object.assign(renderer.domElement.style,{width:'100%',height:'100%',display:'block',touchAction:'none'});
+
+  scene.add(new THREE.HemisphereLight(0xd9edff,0x40513b,2.1));
+  const sun=new THREE.DirectionalLight(0xffe6bf,3.0);
+  sun.position.set(-12,22,10);sun.castShadow=true;
+  sun.shadow.mapSize.set(1536,1536);
+  sun.shadow.camera.left=-28;sun.shadow.camera.right=28;
+  sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;
+  scene.add(sun);
+  const fill=new THREE.DirectionalLight(0x8bbcff,1.0);fill.position.set(12,9,-14);scene.add(fill);
+
+  const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+  const groundMat=mat(0x526d49), grassMat=mat(0x6d8753), darkGrass=mat(0x405e43);
+  const stone=mat(0x777e7b), darkStone=mat(0x454e52), bark=mat(0x594434), leaves=mat(0x315e47), leaves2=mat(0x47754f);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150,1,1),groundMat);
+  ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+
+  // Rolling hills built from low-poly mounds.
+  for(let i=0;i<18;i++){
+   const a=i/18*Math.PI*2,r=25+(i%4)*4;
+   const h=4+(i%5)*1.5;
+   const hill=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),mat(i%2?0x617c5c:0x718365));
+   hill.position.set(Math.cos(a)*r,h*.15-1,Math.sin(a)*r);
+   hill.scale.set(10+(i%3)*3,h,8+(i%4)*2);hill.receiveShadow=true;scene.add(hill);
+  }
+
+  // Distant mountain silhouettes.
+  for(let i=0;i<11;i++){
+   const a=-1.35+i*.27,r=48+(i%3)*3;
+   const mountain=new THREE.Mesh(new THREE.ConeGeometry(7+(i%4)*2,13+(i%5)*3,5),mat(i%2?0x667c8b:0x788b96));
+   mountain.position.set(Math.sin(a)*r,5,Math.cos(a)*r-8);
+   mountain.rotation.y=i*.4;scene.add(mountain);
+   const snow=new THREE.Mesh(new THREE.ConeGeometry(2.6+(i%2),4,5),mat(0xd4e0df));
+   snow.position.set(mountain.position.x,11+(i%5)*.6,mountain.position.z);
+   snow.scale.set(1,.8,1);scene.add(snow);
+  }
+
+  // Path through the valley.
+  const pathMat=mat(0x9b896d);
+  const path=new THREE.Mesh(new THREE.PlaneGeometry(5,48),pathMat);
+  path.rotation.x=-Math.PI/2;path.position.set(0,.015,-15);path.rotation.z=.08;scene.add(path);
+  for(let i=0;i<70;i++){
+   const x=(Math.random()-.5)*42,z=(Math.random()-.5)*46;
+   if(Math.abs(x)<3.1 && z<8 && z>-38)continue;
+   const patch=new THREE.Mesh(new THREE.CircleGeometry(.18+Math.random()*.32,5),Math.random()>.5?grassMat:darkGrass);
+   patch.rotation.x=-Math.PI/2;patch.position.set(x,.025,z);scene.add(patch);
+  }
+
+  // Trees: trunk + layered low-poly canopy.
+  function tree(x,z,s=1){
+   const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,2.1,6),bark);trunk.position.y=1.05;trunk.castShadow=true;g.add(trunk);
+   for(let j=0;j<3;j++){
+    const crown=new THREE.Mesh(new THREE.ConeGeometry(1.05-j*.12,2.0,6),j===1?leaves2:leaves);
+    crown.position.y=2.2+j*.72;crown.castShadow=true;g.add(crown);
+   }
+   scene.add(g);
+  }
+  for(let i=0;i<58;i++){
+   const side=Math.random()<.5?-1:1;
+   let x=side*(4+Math.random()*22),z=-31+Math.random()*52;
+   if(Math.abs(x)<5 && z>-7 && z<7)x+=side*5;
+   tree(x,z,.65+Math.random()*.8);
+  }
+
+  // Ruined stone arch to the left of the trail.
+  const ruin=new THREE.Group();ruin.position.set(-8,0,-13);scene.add(ruin);
+  const pillarGeo=new THREE.BoxGeometry(.8,4.2,.9);
+  for(const x of [-2,2]){
+   const p=new THREE.Mesh(pillarGeo,stone);p.position.set(x,2,0);p.castShadow=true;ruin.add(p);
+   const cap=new THREE.Mesh(new THREE.BoxGeometry(1.2,.45,1.15),darkStone);cap.position.set(x,4.25,0);ruin.add(cap);
+  }
+  const lintel=new THREE.Mesh(new THREE.BoxGeometry(4.7,.7,1),stone);lintel.position.set(0,4.35,0);lintel.castShadow=true;ruin.add(lintel);
+  const crack=new THREE.Mesh(new THREE.BoxGeometry(.22,1.5,1.02),darkStone);crack.position.set(.35,4.1,.02);crack.rotation.z=.18;ruin.add(crack);
+
+  // Portal landmark in the distance.
+  const portal=new THREE.Group();portal.position.set(1.5,0,-28);scene.add(portal);
+  const ringMat=new THREE.MeshStandardMaterial({color:0x59d9f2,emissive:0x1685c3,emissiveIntensity:2.1,metalness:.25,roughness:.25});
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.65,.16,12,48),ringMat);ring.position.y=2.25;portal.add(ring);
+  const core=new THREE.Mesh(new THREE.CircleGeometry(1.48,40),new THREE.MeshBasicMaterial({color:0x205d92,transparent:true,opacity:.65,side:THREE.DoubleSide}));
+  core.position.y=2.25;portal.add(core);
+  for(const x of [-1.9,1.9]){
+   const base=new THREE.Mesh(new THREE.CylinderGeometry(.32,.45,.6,6),darkStone);base.position.set(x,.3,0);portal.add(base);
+   const post=new THREE.Mesh(new THREE.BoxGeometry(.3,2.2,.35),stone);post.position.set(x,1.5,0);portal.add(post);
+  }
+  const portalLight=new THREE.PointLight(0x39cfff,30,13);portalLight.position.set(1.5,2.3,-27);scene.add(portalLight);
+
+  // Low-poly adventurer: layered travel clothes, backpack, gloves and a sheathed sword.
+  const hero=new THREE.Group();scene.add(hero);
+  const armor=mat(0x53677a,.62,.12), dark=mat(0x202a35), leather=mat(0x68472f), leather2=mat(0x93633b), tunic=mat(0x315b68), trim=mat(0xc5a66c,.5,.25), skin=mat(0xd4ad8c), silver=mat(0xb7c7d2,.32,.55), hair=mat(0x342820);
+  const part=(parent,geo,ma,x,y,z)=>{const o=new THREE.Mesh(geo,ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
+  const torso=new THREE.Group();torso.position.y=1.12;hero.add(torso);
+  part(torso,new THREE.CylinderGeometry(.27,.31,.60,7),tunic,0,.31,0);
+  part(torso,new THREE.BoxGeometry(.42,.10,.39),leather,0,.00,0);
+  part(torso,new THREE.BoxGeometry(.09,.13,.41),trim,0,.00,-.015);
+  // Hip guard visually joins the tunic hem to both upper legs.
+  part(torso,new THREE.BoxGeometry(.48,.22,.38),leather,0,-.055,-.005);
+  part(torso,new THREE.BoxGeometry(.50,.075,.40),trim,0,.035,-.012);
+  // Shoulders and layered collar.
+  for(const x of [-.29,.29])part(torso,new THREE.SphereGeometry(.16,7,6),armor,x,.48,0);
+  part(torso,new THREE.TorusGeometry(.20,.045,6,8),leather,0,.61,0);
+  // Head, hair and travel hood.
+  const head=new THREE.Group();head.position.set(0,.82,-.015);torso.add(head);
+  part(head,new THREE.SphereGeometry(.225,9,8),skin,0,0,0);
+  part(head,new THREE.SphereGeometry(.235,8,6,0,Math.PI*2,0,Math.PI*.56),hair,0,.055,.015);
+  part(head,new THREE.BoxGeometry(.30,.075,.22),leather,0,.18,.015);
+  part(head,new THREE.ConeGeometry(.19,.28,6),tunic,0,.29,.02);
+  // Backpack visible over the shoulders.
+  const pack=part(torso,new THREE.BoxGeometry(.34,.43,.20),leather,0,.24,.25);
+  part(torso,new THREE.BoxGeometry(.25,.12,.23),leather2,0,.05,.27);
+  part(torso,new THREE.SphereGeometry(.09,6,5),trim,0,.48,.27);
+  // Cape hangs behind the adventurer and moves while walking.
+  const capePivot=new THREE.Group();capePivot.position.set(0,.53,.12);torso.add(capePivot);
+  const cape=part(capePivot,new THREE.ConeGeometry(.43,.92,5),mat(0x263e50),0,-.48,.20);cape.rotation.x=Math.PI;
+  // Articulated arms and legs for a readable walk cycle.
+  const arms=[],legs=[];
+  for(const x of [-1,1]){
+    const arm=new THREE.Group();arm.position.set(x*.31,.47,0);torso.add(arm);arms.push(arm);
+    part(arm,new THREE.CylinderGeometry(.095,.12,.43,6),armor,0,-.22,0);
+    part(arm,new THREE.SphereGeometry(.105,6,5),leather,x*.02,-.47,-.01);
+    const leg=new THREE.Group();leg.position.set(x*.18,-.015,-.025);torso.add(leg);legs.push(leg);
+    // Upper trousers overlap the tunic hem; legs inherit torso movement.
+    part(leg,new THREE.CylinderGeometry(.145,.15,.86,7),dark,0,-.43,0);
+    part(leg,new THREE.BoxGeometry(.29,.20,.43),leather2,0,-.91,-.09);
+    part(leg,new THREE.BoxGeometry(.18,.085,.10),trim,0,-.86,-.29);
+  }
+  // Sword in a back scabbard, with crossguard and pommel.
+  const swordGroup=new THREE.Group();swordGroup.position.set(.30,.45,.27);swordGroup.rotation.x=-.25;swordGroup.rotation.z=-.28;torso.add(swordGroup);
+  part(swordGroup,new THREE.BoxGeometry(.07,.82,.09),silver,0,.40,0);
+  part(swordGroup,new THREE.BoxGeometry(.28,.07,.13),trim,0,-.02,0);
+  part(swordGroup,new THREE.CylinderGeometry(.045,.045,.20,6),leather,0,-.14,0);
+  part(swordGroup,new THREE.SphereGeometry(.07,6,5),trim,0,-.26,0);
+  hero.position.set(0,0,4);
+
+  // Touch joystick and movement controls.
+  const hud=document.createElement('div');
+  hud.innerHTML=`<div id="joyBase" style="position:absolute;left:12px;bottom:14px;width:104px;height:104px;border:1px solid #d5e8ff66;background:#0b172b99;border-radius:50%;touch-action:none;display:grid;place-items:center"><div id="joyKnob" style="width:42px;height:42px;border-radius:50%;background:#a9d8ffbb;border:1px solid #e6f4ff;box-shadow:0 0 16px #75bfff66"></div></div><div style="position:absolute;right:12px;bottom:20px;display:flex;flex-direction:column;gap:7px"><button id="interactBtn" style="border:1px solid #b4e5ff88;background:#102b46dd;color:#e5f6ff;padding:10px 12px;border-radius:14px;font-size:10px">ВЗАИМОДЕЙСТВИЕ</button><button id="resetCam" style="border:1px solid #b4e5ff66;background:#102b46cc;color:#e5f6ff;padding:9px 12px;border-radius:14px;font-size:10px">ЦЕНТР КАМЕРЫ</button></div>`;
+  Object.assign(hud.style,{position:'absolute',inset:'0',pointerEvents:'none'});
+  mount.appendChild(hud);
+  const joyBase=hud.querySelector('#joyBase'),knob=hud.querySelector('#joyKnob');
+  joyBase.style.pointerEvents='auto';
+  const move={x:0,y:0};let joyId=null;
+  function setJoy(e){
+   const r=joyBase.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+   const max=34,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len);
+   move.x=dx*k/max;move.y=dy*k/max;
+   knob.style.transform=`translate(${move.x*34}px,${move.y*34}px)`;
+  }
+  joyBase.addEventListener('pointerdown',e=>{joyId=e.pointerId;joyBase.setPointerCapture(joyId);setJoy(e);});
+  joyBase.addEventListener('pointermove',e=>{if(e.pointerId===joyId)setJoy(e)});
+  const endJoy=()=>{joyId=null;move.x=0;move.y=0;knob.style.transform='translate(0,0)'};
+  joyBase.addEventListener('pointerup',endJoy);joyBase.addEventListener('pointercancel',endJoy);
+
+  let yaw=0,camDrag=false,lastX=0;
+  renderer.domElement.addEventListener('pointerdown',e=>{camDrag=true;lastX=e.clientX});
+  window.addEventListener('pointermove',e=>{if(camDrag){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
+  window.addEventListener('pointerup',()=>camDrag=false);
+  hud.querySelector('#resetCam').addEventListener('click',()=>yaw=0);
+  hud.querySelector('#interactBtn').addEventListener('click',()=>{
+   const d=hero.position.distanceTo(new THREE.Vector3(1.5,0,-28));
+   const msg=d<5?'Портал найден! Новые земли скоро откроются.':'Исследуй долину. Подойди ближе к древнему порталу.';
+   const label=document.getElementById('sceneNotice');if(label)label.textContent=msg;
+  });
+  const notice=document.createElement('div');notice.id='sceneNotice';notice.textContent='Долина Начала · странник готов к пути';
+  Object.assign(notice.style,{position:'absolute',top:'9px',left:'10px',padding:'6px 9px',borderRadius:'12px',background:'#0b172bbb',color:'#e4f2ff',fontSize:'10px',pointerEvents:'none'});
+  mount.appendChild(notice);
+
+  const clock=new THREE.Clock();
+  const resize=()=>{let w=Math.max(1,mount.clientWidth),h=Math.max(1,mount.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};
+  new ResizeObserver(resize).observe(mount);resize();
+
+  function animate(){
+   requestAnimationFrame(animate);
+   const dt=Math.min(clock.getDelta(),.04);
+   const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+   const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+   const dir=forward.multiplyScalar(-move.y).add(right.multiplyScalar(move.x));
+   const moving=dir.lengthSq()>.001;
+   if(moving){
+    dir.normalize();hero.position.addScaledVector(dir,dt*4.2);
+    hero.rotation.y=Math.atan2(dir.x,dir.z)+Math.PI;
+   }
+   hero.position.x=THREE.MathUtils.clamp(hero.position.x,-18,18);
+   hero.position.z=THREE.MathUtils.clamp(hero.position.z,-39,12);
+   // Character animation state: smooth walk cycle, breathing idle and responsive gear.
+   const animTime=clock.elapsedTime;
+   const moveBlend=THREE.MathUtils.damp(hero.userData.moveBlend||0,moving?1:0,9,dt);
+   hero.userData.moveBlend=moveBlend;
+   const stride=Math.sin(animTime*(moving?11:2.1));
+   const idleBreath=Math.sin(animTime*2.15);
+   const walkBob=Math.abs(Math.sin(animTime*11))*.045*moveBlend;
+   hero.position.y=walkBob+idleBreath*.012*(1-moveBlend);
+   legs[0].rotation.x=stride*.62*moveBlend;
+   legs[1].rotation.x=-stride*.62*moveBlend;
+   arms[0].rotation.x=-stride*.43*moveBlend+idleBreath*.018*(1-moveBlend);
+   arms[1].rotation.x=stride*.43*moveBlend-idleBreath*.018*(1-moveBlend);
+   arms[0].rotation.z=.035*moveBlend;
+   arms[1].rotation.z=-.035*moveBlend;
+   capePivot.rotation.x=-.035+moveBlend*(-.13+Math.sin(animTime*8.5)*.13)+(1-moveBlend)*Math.sin(animTime*1.7)*.025;
+   capePivot.rotation.z=Math.sin(animTime*6.5)*.035*moveBlend;
+   torso.rotation.z=Math.sin(animTime*5.5)*.035*moveBlend;
+   torso.rotation.x=idleBreath*.012*(1-moveBlend);
+   head.rotation.x=Math.sin(animTime*1.4)*.012*(1-moveBlend);
+   // Smooth over-the-shoulder camera follows the avatar.
+   const camOffset=new THREE.Vector3(Math.sin(yaw)*5.2,3.05,Math.cos(yaw)*5.2);
+   const desired=hero.position.clone().add(camOffset);
+   camera.position.lerp(desired,1-Math.pow(.001,dt));
+   const look=hero.position.clone().add(new THREE.Vector3(0,1.45,-1.7));
+   camera.lookAt(look);
+   ring.rotation.z=Math.sin(clock.elapsedTime*.7)*.035;
+   portalLight.intensity=25+Math.sin(clock.elapsedTime*2)*5;
+   renderer.render(scene,camera);
+  }
+  animate();
+ }catch(e){mount.innerHTML='<div style="padding:18px;color:#e5f2ff;font-size:12px">Не удалось загрузить 3D-мир. Проверь интернет и перезапусти страницу.</div>'}
+}
+</script>
+
+<script>
+const defaults=[
+ {id:1,icon:"☀️",name:"Начать день осознанно",desc:"Выдели пару минут, чтобы спланировать день.",xp:15,coins:5,done:false},
+ {id:2,icon:"📚",name:"Узнать что-то новое",desc:"Почитай или изучи новую тему.",xp:20,coins:7,done:false},
+ {id:3,icon:"🧹",name:"Навести порядок",desc:"Разбери одну небольшую зону вокруг себя.",xp:15,coins:5,done:false},
+ {id:4,icon:"🚶",name:"Немного подвигаться",desc:"Выбери комфортную прогулку или разминку.",xp:20,coins:7,done:false}
+];
+let state=JSON.parse(localStorage.getItem("liferpg_save")||"null")||{name:"Путник",xp:0,coins:0,completed:0,streak:0,quests:defaults,owned:[],skills:{Сила:0,Интеллект:0,Дисциплина:0,Харизма:0,Выносливость:0}};
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("liferpg_save",JSON.stringify(state));render()}
+function level(){return Math.floor(state.xp/100)+1}
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1900)}
+function render(){
+ let lv=level(),cur=state.xp%100;
+ $("heroName").textContent=state.name;$("levelLabel").textContent="LVL "+lv;$("xpText").textContent=cur+" / 100 XP";$("xpFill").style.width=cur+"%";
+ $("coins").textContent=state.coins;$("streak").textContent=state.streak;$("completed").textContent=state.completed;$("totalXp").textContent=state.xp;
+ $("charLevel").textContent=lv;$("charXp").textContent=state.xp;$("shopCoins").textContent=state.coins+" ◈";
+ const qhtml=state.quests.map(q=>`<div class="quest ${q.done?'done':''}"><div class="qicon">${q.icon||"✦"}</div><div class="qbody"><div class="qtitle">${esc(q.name)}</div><div class="qmeta">${esc(q.desc||"Пользовательский квест")}</div><div class="reward">+${q.xp} XP · +${q.coins||3} ◈</div></div><button ${q.done?'disabled':''} onclick="finishQuest(${q.id})">${q.done?'Готово':'Выполнить'}</button></div>`).join("");
+ $("questList").innerHTML=qhtml||'<div class="card muted">Квестов пока нет. Добавь свой в журнале.</div>';$("allQuests").innerHTML=qhtml;
+ $("skills").innerHTML=Object.entries(state.skills).map(([k,v])=>`<div class="skill"><div class="skilltop"><span>${k}</span><b>${v} ур.</b></div><div class="bar"><div class="fill" style="width:${Math.min(100,v*10)}%"></div></div></div>`).join("");
+ const items=[["Титул: Первопроходец",30],["Титул: Искатель знаний",60],["Особая отметка: Неделя прогресса",100]];
+ $("shop").innerHTML=items.map(([n,c],i)=>`<div class="shopitem"><div><b style="font-size:12px">${n}</b><div class="muted">${c} ◈</div></div><button ${state.owned.includes(n)||state.coins<c?'disabled':''} onclick="buy('${n}',${c})">${state.owned.includes(n)?'Куплено':'Получить'}</button></div>`).join("");
+ $("owned").textContent=state.owned.length?state.owned.join(" · "):"Пока пусто. Твои первые награды впереди.";
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function finishQuest(id){let q=state.quests.find(x=>x.id===id);if(!q||q.done)return;q.done=true;state.xp+=q.xp;state.coins+=q.coins||3;state.completed++;state.streak=Math.max(1,state.streak);let keys=Object.keys(state.skills);let key=keys[state.completed%keys.length];state.skills[key]++;let old=level();save();if(level()>old)toast("Новый уровень! Ты достиг LVL "+level());else toast("Квест выполнен · +"+q.xp+" XP")}
+function completeStarter(){state.xp+=25;state.coins+=5;state.completed++;state.streak=Math.max(1,state.streak);state.skills.Дисциплина++;let old=level();save();toast(level()>old?"Новый уровень!":"Первый шаг сделан · +25 XP")}
+function addQuest(){let n=$("newQuest").value.trim();if(!n){toast("Сначала напиши название квеста");return}state.quests.push({id:Date.now(),icon:"✦",name:n,desc:"Твой личный квест",xp:20,coins:5,done:false});$("newQuest").value="";save();toast("Квест добавлен")}
+function buy(n,c){if(state.coins<c||state.owned.includes(n))return;state.coins-=c;state.owned.push(n);save();toast("Награда добавлена в инвентарь")}
+function saveName(){let n=$("playerName").value.trim();if(n){state.name=n;save();toast("Имя героя обновлено")}}
+function exportSave(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="life-rpg-save.json";a.click();URL.revokeObjectURL(a.href)}
+function resetGame(){if(confirm("Точно начать заново? Весь локальный прогресс будет удалён.")){localStorage.removeItem("liferpg_save");state={name:"Путник",xp:0,coins:0,completed:0,streak:0,quests:defaults.map(x=>({...x})),owned:[],skills:{Сила:0,Интеллект:0,Дисциплина:0,Харизма:0,Выносливость:0}};save();toast("Новая глава началась")}}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));window.scrollTo(0,0)}));
+render();
+</script>
+</body></html>
